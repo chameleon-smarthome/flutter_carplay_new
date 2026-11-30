@@ -55,6 +55,7 @@ enum FCPChannelTypes {
   static let onSearchButtonPressed = "onSearchButtonPressed"
   static let updateSearchResults = "updateSearchResults"
   static let onSearchResultSelectedComplete = "onSearchResultSelectedComplete"
+  static let openUrl = "openUrl"
 }
 
 enum FCPAlertActionTypes {

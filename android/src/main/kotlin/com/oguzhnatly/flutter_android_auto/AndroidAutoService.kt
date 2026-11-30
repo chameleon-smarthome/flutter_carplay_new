@@ -1,5 +1,6 @@
 package com.oguzhnatly.flutter_android_auto
 
+import android.content.Context
 import androidx.car.app.CarAppService
 import androidx.car.app.validation.HostValidator
 import androidx.car.app.Session
@@ -11,6 +12,8 @@ class AndroidAutoService : CarAppService() {
     companion object {
         /// The Android Auto session that this service is handling.
         var session: AndroidAutoSession? = null
+
+        var configureEngine: ((Context, FlutterEngine) -> Unit)? = null
     }
 
     override fun onCreate() {
@@ -22,6 +25,7 @@ class AndroidAutoService : CarAppService() {
 
         // Create new engine in headless mode
         val flutterEngine = FlutterEngine(this)
+        configureEngine?.invoke(applicationContext, flutterEngine)
         flutterEngine.dartExecutor.executeDartEntrypoint(
             DartExecutor.DartEntrypoint.createDefault()
         )

@@ -41,6 +41,7 @@ enum FCPChannelTypes {
   onSearchButtonPressed,
   updateSearchResults,
   onSearchResultSelectedComplete,
+  openUrl,
 }
 
 enum FAAChannelTypes {
@@ -69,4 +70,5 @@ enum FAAChannelTypes {
   updateMessageTemplate,
   updateLongMessageTemplate,
   selectTabBarItem,
+  startNavigation,
 }

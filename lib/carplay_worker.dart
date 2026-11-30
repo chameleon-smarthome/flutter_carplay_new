@@ -538,4 +538,15 @@ class FlutterCarplay {
         );
     return isCompleted ?? false;
   }
+
+  /// Opens [url] from the CarPlay scene, e.g. a `maps://` link to start
+  /// navigation in the car's navigation app.
+  static Future<bool> openUrl(String url) async {
+    final bool? isCompleted =
+        await FlutterCarPlayController.flutterToNativeModule(
+          FCPChannelTypes.openUrl,
+          url,
+        );
+    return isCompleted ?? false;
+  }
 }

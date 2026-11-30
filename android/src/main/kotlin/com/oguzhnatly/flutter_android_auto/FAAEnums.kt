@@ -32,4 +32,5 @@ enum class FAAChannelTypes {
     updateMessageTemplate,
     updateLongMessageTemplate,
     selectTabBarItem,
+    startNavigation,
 }

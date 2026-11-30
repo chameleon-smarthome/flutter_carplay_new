@@ -443,6 +443,15 @@ public class SwiftFlutterCarplayPlugin: NSObject, FlutterPlugin {
       FlutterCarPlaySceneDelegate.popToRootTemplate(animated: animated)
       result(true)
       break
+    case FCPChannelTypes.openUrl:
+      guard let value = call.arguments as? String, let url = URL(string: value) else {
+        result(false)
+        return
+      }
+      FlutterCarPlaySceneDelegate.open(url: url) { success in
+        result(success)
+      }
+      break
     case FCPChannelTypes.getMaximumNumberOfGridImages:
       result(CPMaximumNumberOfGridImages)
       break

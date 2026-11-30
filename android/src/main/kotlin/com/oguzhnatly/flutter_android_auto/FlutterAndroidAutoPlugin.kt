@@ -1,5 +1,7 @@
 package com.oguzhnatly.flutter_android_auto
 
+import android.content.Intent
+import android.net.Uri
 import androidx.car.app.CarContext
 import androidx.car.app.Screen
 import androidx.car.app.ScreenManager
@@ -104,6 +106,7 @@ class FlutterAndroidAutoPlugin : FlutterPlugin, EventChannel.StreamHandler {
                     FAAChannelTypes.closePresent.name -> closePresent(call, result)
                     FAAChannelTypes.updateTabBarTemplates.name -> updateTabBarTemplates(call, result)
                     FAAChannelTypes.selectTabBarItem.name -> selectTabBarItem(call, result)
+                    FAAChannelTypes.startNavigation.name -> startNavigation(call, result)
                     else -> result.notImplemented()
                 }
             } catch (e: Exception) {
@@ -302,6 +305,36 @@ class FlutterAndroidAutoPlugin : FlutterPlugin, EventChannel.StreamHandler {
             }
 
             true
+        }
+    }
+
+    private fun startNavigation(call: MethodCall, result: MethodChannel.Result) {
+        val carContext = AndroidAutoService.session?.carContext
+        if (carContext == null) {
+            result.error("No car context", "Android Auto is not connected", null)
+            return
+        }
+
+        val latitude = call.argument<Double>("latitude")
+        val longitude = call.argument<Double>("longitude")
+        val label = call.argument<String>("label")
+        val uri = if (latitude != null && longitude != null) {
+            val query = if (label.isNullOrBlank()) "$latitude,$longitude" else "$latitude,$longitude(${Uri.encode(label)})"
+            Uri.parse("geo:$latitude,$longitude?q=$query")
+        } else {
+            val address = call.argument<String>("address")
+            if (address.isNullOrBlank()) {
+                result.error("Missing destination", "latitude/longitude or address is required", null)
+                return
+            }
+            Uri.parse("geo:0,0?q=${Uri.encode(address)}")
+        }
+
+        try {
+            carContext.startCarApp(Intent(CarContext.ACTION_NAVIGATE, uri))
+            result.success(true)
+        } catch (e: Exception) {
+            result.error("Navigation failed", e.message, null)
         }
     }
 

@@ -27,6 +27,7 @@ class FlutterCarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelega
   CPInterfaceControllerDelegate
 {
   static private var interfaceController: CPInterfaceController?
+  static private weak var templateScene: CPTemplateApplicationScene?
   static let modals = FCPModalController()
 
   /// The connected car screen's trait collection.
@@ -110,6 +111,33 @@ class FlutterCarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelega
     templateFromHistory.updateTemplates(templates: templates)
   }
 
+  static public let openURLNotification = Notification.Name("FlutterCarPlayOpenURL")
+
+  private static func forward(_ contexts: Set<UIOpenURLContext>, source: String) {
+    let urls = contexts.map(\.url)
+    NSLog("FlutterCarPlaySceneDelegate \(source): \(urls.map(\.absoluteString))")
+    guard !urls.isEmpty else { return }
+    NotificationCenter.default.post(name: openURLNotification, object: nil, userInfo: ["urls": urls])
+  }
+
+  func scene(
+    _ scene: UIScene, willConnectTo session: UISceneSession,
+    options connectionOptions: UIScene.ConnectionOptions
+  ) {
+    Self.forward(connectionOptions.urlContexts, source: "willConnectTo")
+  }
+
+  func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+    Self.forward(URLContexts, source: "openURLContexts")
+  }
+
+  func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
+    NSLog("FlutterCarPlaySceneDelegate continue userActivity: \(userActivity.activityType) \(userActivity.webpageURL?.absoluteString ?? "-")")
+    if let url = userActivity.webpageURL {
+      NotificationCenter.default.post(name: Self.openURLNotification, object: nil, userInfo: ["urls": [url]])
+    }
+  }
+
   // Fired when just before the carplay become active
   func sceneDidBecomeActive(_ scene: UIScene) {
     if let top = Self.interfaceController?.topTemplate { templateDidAppear(top, animated: false) }
@@ -179,11 +207,20 @@ class FlutterCarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelega
     }
   }
 
+  static func open(url: URL, completion: @escaping (Bool) -> Void) {
+    guard let scene = templateScene else {
+      completion(false)
+      return
+    }
+    scene.open(url, options: nil, completionHandler: completion)
+  }
+
   func templateApplicationScene(
     _ templateApplicationScene: CPTemplateApplicationScene,
     didConnect interfaceController: CPInterfaceController
   ) {
     FlutterCarPlaySceneDelegate.interfaceController = interfaceController
+    FlutterCarPlaySceneDelegate.templateScene = templateApplicationScene
     Self.modals.connect(interfaceController)
     interfaceController.delegate = self
 
@@ -217,6 +254,7 @@ class FlutterCarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelega
 
     interfaceController.delegate = nil
     FlutterCarPlaySceneDelegate.interfaceController = nil
+    FlutterCarPlaySceneDelegate.templateScene = nil
     fcpClearPreparedImageCache()
   }
 
@@ -230,6 +268,7 @@ class FlutterCarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelega
 
     interfaceController.delegate = nil
     FlutterCarPlaySceneDelegate.interfaceController = nil
+    FlutterCarPlaySceneDelegate.templateScene = nil
     fcpClearPreparedImageCache()
   }
 }

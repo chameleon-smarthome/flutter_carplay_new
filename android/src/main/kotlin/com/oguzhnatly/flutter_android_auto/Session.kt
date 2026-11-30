@@ -29,9 +29,16 @@ class AndroidAutoSession : Session() {
 
             override fun onStop(owner: LifecycleOwner) {
                 FlutterAndroidAutoPlugin.onAndroidAutoConnectionChange(
-                    FAAConnectionTypes.disconnected
+                    FAAConnectionTypes.background
                 )
                 super.onStop(owner)
+            }
+
+            override fun onDestroy(owner: LifecycleOwner) {
+                FlutterAndroidAutoPlugin.onAndroidAutoConnectionChange(
+                    FAAConnectionTypes.disconnected
+                )
+                super.onDestroy(owner)
             }
         })
 

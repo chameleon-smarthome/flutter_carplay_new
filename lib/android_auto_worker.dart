@@ -255,6 +255,19 @@ class FlutterAndroidAuto {
     return isCompleted ?? false;
   }
 
+  /// Hands a destination to the car's default navigation app.
+  /// Uses [latitude] and [longitude] when given, otherwise [address].
+  static Future<bool> startNavigation({double? latitude, double? longitude, String? address, String? label}) async {
+    final bool? isCompleted = await _androidAutoController
+        .flutterToNativeModule(FAAChannelTypes.startNavigation, {
+      'latitude': latitude,
+      'longitude': longitude,
+      'address': address,
+      'label': label,
+    });
+    return isCompleted ?? false;
+  }
+
   static Future<bool> showSharedNowPlaying() async => false;
 
   static String _getAARuntimeTypeString(AATemplate template) {
